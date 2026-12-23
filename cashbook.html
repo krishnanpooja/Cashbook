@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en-IN" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Our Household Cashbook</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --text:#1d2330; --muted:#5d6678; --line:#e2e5ec;
+  --accent:#2f5bd3; --accent-ink:#ffffff; --income:#1b8a4b; --expense:#c4382f; --warn:#a86100;
+  --soft:#eef2fc; --shadow:0 1px 3px rgba(20,30,60,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151c; --card:#1b2029; --text:#e8ebf2; --muted:#9aa3b5; --line:#2c3340;
+    --accent:#7d9cff; --accent-ink:#0d1220; --income:#4cc985; --expense:#ff7a70; --warn:#f0b35a;
+    --soft:#222a3a; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+header.top{background:var(--card);border-block-end:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;inset-block-start:0;z-index:5}
+header.top h1{font-size:1.2rem;margin:0}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.dot{inline-size:9px;block-size:9px;border-radius:50%;background:var(--muted);display:inline-block;margin-inline-end:6px}
+.dot.ok{background:var(--income)}.dot.busy{background:var(--warn)}.dot.err{background:var(--expense)}
+main{max-inline-size:1180px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.link{border:none;background:none;color:var(--accent);padding:2px 6px}
+button.danger{color:var(--expense)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;inline-size:100%}
+label{font-size:.82rem;color:var(--muted);display:block;margin-block-end:3px}
+.monthbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:16px}
+.monthbar input{inline-size:auto;font-size:1.05rem;font-weight:600}
+.monthbar .spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-block-end:16px}
+.kpi .lbl{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font-size:1.45rem;font-weight:700;margin-block-start:4px}
+.inc{color:var(--income)}.exp{color:var(--expense)}
+.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;margin:0;text-align:center;padding:8px;cursor:pointer;font-size:.95rem;color:var(--text)}
+.seg input{display:none}
+.seg input:checked+span{font-weight:700}
+.seg label:has(input[value=income]:checked){background:color-mix(in srgb,var(--income) 18%,transparent)}
+.seg label:has(input[value=expense]:checked){background:color-mix(in srgb,var(--expense) 18%,transparent)}
+h2{font-size:1.02rem;margin:0 0 12px}
+.row-actions{display:flex;gap:8px;margin-block-start:12px}
+table{inline-size:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:8px 6px;border-block-end:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+td.amt,th.amt{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:.75rem;padding:1px 7px;border-radius:10px;background:var(--soft);color:var(--muted)}
+.sub{color:var(--muted);font-size:.82rem}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-block-end:10px}
+.filters select,.filters input{inline-size:auto;flex:1;min-inline-size:120px}
+.bars .bar{margin-block-end:8px}
+.bars .bar .t{display:flex;justify-content:space-between;font-size:.88rem}
+.bars .track{block-size:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-block-start:3px}
+.bars .fill{block-size:100%;background:var(--expense);border-radius:4px}
+.bars .fill.in{background:var(--income)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-block-start:16px}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.banner{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:10px;padding:10px 14px;margin-block-end:14px;font-size:.92rem}
+.banner.err{border-color:var(--expense);background:color-mix(in srgb,var(--expense) 12%,transparent)}
+.hidden{display:none!important}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);max-inline-size:640px;inline-size:94vw;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+details{margin-block-start:12px}
+details summary{cursor:pointer;font-weight:600}
+ol.steps li{margin-block-end:6px}
+code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:.86em;word-break:break-all}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:8px}
+
+.recbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block-end:12px}
+.recbar select{inline-size:auto;min-inline-size:260px;font-size:1.02rem;font-weight:600}
+.recbar .spacer{flex:1}
+.rechead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-block-end:14px}
+.rechead h2{font-size:1.25rem;margin:0}
+.emptystate{text-align:center;padding:40px 20px}
+.emptystate p{color:var(--muted)}
+@media print{
+  header.top,.recbar,#entryForm,.filters,.rechead button,#banner,td:last-child,th:last-child,.grid>section:first-child{display:none!important}
+  .grid{grid-template-columns:1fr}
+  body{background:#fff;color:#000}
+  .card{box-shadow:none;border-color:#ccc}
+}
+.dlgmsg{color:var(--expense);font-size:.88rem;min-block-size:1.2em}
+
+.hist{font-size:.78rem;color:var(--muted);margin-block-start:3px}
+.hist summary{cursor:pointer;font-weight:400}
+.hist ul{margin:4px 0 0;padding-inline-start:18px}
+.hist li{margin-block-end:2px}
+.banner button{margin-inline-start:10px;padding:2px 10px}
+.setup{border:2px dashed var(--accent);margin-block-end:16px}
+.setup .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block-start:10px}
+@media (max-width:700px){.setup .opts{grid-template-columns:1fr}}
+.setup .opt{background:var(--soft);border-radius:10px;padding:12px}
+.setup .opt p{margin:6px 0 10px;font-size:.9rem;color:var(--muted)}
+.plist{list-style:none;padding:0;margin:8px 0}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-block-end:1px solid var(--line);font-size:.92rem}
+tr.deleted td{opacity:.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🏠 Our Household Cashbook</h1>
+  <div class="status">
+    <span id="syncStatus"><span class="dot" id="syncDot"></span><span id="syncText">Not connected — saving on this device only</span></span>
+    <span id="userLabel"></span>
+    <button id="btnShare" class="hidden" type="button">👥 Share</button>
+    <button id="btnSignIn" class="primary" type="button">Connect Google Drive</button>
+    <button id="btnSignOut" class="hidden" type="button">Disconnect</button>
+    <button id="btnSettings" type="button">⚙ Settings</button>
+  </div>
+</header>
+
+<main>
+  <div id="banner" class="banner hidden"><span id="bannerText"></span><button id="bannerBtn" type="button" class="hidden"></button></div>
+
+  <section id="setupCard" class="card setup hidden">
+    <h2>Link your cashbook in Google Drive</h2>
+    <div class="sub">The page can only open the one cashbook file you choose — nothing else in your Drive.</div>
+    <div class="opts">
+      <div class="opt">
+        <b>Start our cashbook</b>
+        <p>Creates “Household Cashbook” in your Google Drive (with anything you've already entered on this device). Then use 👥 Share to invite your partner.</p>
+        <button id="btnCreateBook" class="primary" type="button">Create cashbook</button>
+      </div>
+      <div class="opt">
+        <b>Open the cashbook my partner shared</b>
+        <p>Pick the “Household Cashbook” file your partner shared with you. You only need to do this once on each device.</p>
+        <button id="btnOpenShared" type="button">Open shared cashbook</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="recbar">
+    <select id="recordPick" aria-label="Choose a record"></select>
+    <button id="btnNewRecord" class="primary" type="button">+ New record</button>
+    <span class="spacer"></span>
+    <button id="btnReload" type="button">⟳ Refresh from Drive</button>
+  </div>
+
+  <section id="emptyState" class="card emptystate hidden">
+    <h2>No records yet</h2>
+    <p>Create a record for anything you want to track — a month, a trip, an event — and add income and expenses to it.</p>
+    <button id="btnNewRecord2" class="primary" type="button">+ New record</button>
+  </section>
+
+  <div id="recordView" class="hidden">
+    <div class="rechead">
+      <h2 id="recTitle"></h2>
+      <span class="sub" id="recDates"></span>
+      <button id="btnEditRecord" class="link" type="button">Edit details</button>
+      <button id="btnDeleteRecord" class="link danger" type="button">Delete record</button>
+      <span class="spacer"></span>
+      <button id="btnCopyRecurring" type="button" title="Copy entries marked as recurring from the previous record">Copy recurring from previous record</button>
+      <button id="btnExport" type="button">⬇ Export CSV</button>
+      <button id="btnPdf" type="button" class="primary">⬇ Download PDF</button>
+    </div>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="lbl">Income</div><div class="val inc" id="kIncome">–</div></div>
+      <div class="card kpi"><div class="lbl">Expenses</div><div class="val exp" id="kExpense">–</div></div>
+      <div class="card kpi"><div class="lbl">Balance</div><div class="val" id="kNet">–</div></div>
+      <div class="card kpi"><div class="lbl" id="k4Lbl">Savings rate</div><div class="val" id="k4">–</div></div>
+    </section>
+
+    <div class="grid">
+      <section class="card" id="formCard">
+        <h2 id="formTitle">Add an entry</h2>
+        <form id="entryForm" autocomplete="off">
+          <div class="form-grid">
+            <div class="full seg" role="radiogroup" aria-label="Entry type">
+              <label><input type="radio" name="type" value="expense" checked><span>Expense</span></label>
+              <label><input type="radio" name="type" value="income"><span>Income</span></label>
+            </div>
+            <div><label for="fDate">Date</label><input type="date" id="fDate" required></div>
+            <div><label for="fAmount">Amount</label><input type="number" id="fAmount" min="0" step="0.01" inputmode="decimal" required placeholder="0.00"></div>
+            <div><label for="fCategory">Category</label><select id="fCategory" required></select></div>
+            <div><label for="fPerson">Entered by / whose</label><select id="fPerson"></select></div>
+            <div class="full"><label for="fSource" id="fSourceLbl">Source of expense (shop, vendor, payee)</label><input type="text" id="fSource" list="sourceList" maxlength="120"></div>
+            <div><label for="fMode">Payment mode</label><select id="fMode"></select></div>
+            <div><label for="fRecurring">Recurring?</label><select id="fRecurring"><option value="no">No</option><option value="yes">Yes</option></select></div>
+            <div class="full"><label for="fNote">Note (optional)</label><input type="text" id="fNote" maxlength="200"></div>
+          </div>
+          <datalist id="sourceList"></datalist>
+          <div class="row-actions">
+            <button class="primary" type="submit" id="btnSubmit">Add entry</button>
+            <button type="button" id="btnCancelEdit" class="hidden">Cancel edit</button>
+          </div>
+          <p class="sub" id="editHint">To correct an entry, click <b>Edit</b> next to it in the list.</p>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <h2 style="margin:0">Entries</h2>
+          <span class="sub" id="entryCount"></span>
+        </div>
+        <div class="filters">
+          <select id="filterType" aria-label="Filter by type"><option value="">All types</option><option value="income">Income</option><option value="expense">Expenses</option><option value="deleted">Deleted entries</option></select>
+          <select id="filterPerson" aria-label="Filter by person"></select>
+          <select id="filterCat" aria-label="Filter by category"></select>
+          <input type="search" id="filterText" placeholder="Search source or note" aria-label="Search">
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Date</th><th>Category / source / changes</th><th>Who</th><th>Mode</th><th class="amt">Amount</th><th></th></tr></thead>
+            <tbody id="entryRows"></tbody>
+          </table>
+        </div>
+        <div id="emptyMsg" class="empty hidden">No entries in this record yet. Add the first one on the left.</div>
+      </section>
+    </div>
+
+    <div class="split">
+      <section class="card"><h2>Where the money went</h2><div class="bars" id="expBars"></div></section>
+      <section class="card"><h2>Income sources &amp; spend by person</h2><div class="bars" id="incBars"></div><div class="bars" id="personBars" style="margin-block-start:14px"></div></section>
+    </div>
+  </div>
+</main>
+
+<dialog id="recordDlg">
+  <form method="dialog" id="recordForm" novalidate>
+    <h2 id="recDlgTitle">New record</h2>
+    <div class="form-grid">
+      <div class="full"><label for="rName">Record name</label><input id="rName" maxlength="80" placeholder="e.g. December 2026, Coorg trip, Diwali 2026"></div>
+      <div><label for="rStart">Start date (optional)</label><input type="date" id="rStart"></div>
+      <div><label for="rEnd">End date (optional)</label><input type="date" id="rEnd"></div>
+      <div class="full"><button type="button" id="btnFillMonth" class="link">Fill in this month</button></div>
+    </div>
+    <p class="dlgmsg" id="recDlgMsg"></p>
+    <div class="row-actions">
+      <button class="primary" value="save" id="btnSaveRecord">Create record</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="shareDlg">
+  <form method="dialog">
+    <h2>Share the cashbook</h2>
+    <p class="sub">Your partner gets edit access to this one cashbook file only. Google emails them a link; they then open this page, connect, and click <b>Open shared cashbook</b>.</p>
+    <div class="form-grid">
+      <div class="full"><label for="shEmail">Partner's Gmail address</label><input type="email" id="shEmail" placeholder="name@gmail.com" maxlength="120"></div>
+    </div>
+    <div class="row-actions"><button type="button" class="primary" id="btnDoShare">Give edit access</button></div>
+    <p class="dlgmsg" id="shMsg"></p>
+    <h2 style="margin-block-start:14px">People with access</h2>
+    <ul class="plist" id="shList"><li class="sub">Loading…</li></ul>
+    <div class="row-actions"><button value="close">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="settingsDlg">
+  <form method="dialog" id="settingsForm">
+    <h2>Settings</h2>
+    <div class="form-grid">
+      <div><label for="sMe">Your name</label><input id="sMe" maxlength="30"></div>
+      <div><label for="sPartner">Partner's name</label><input id="sPartner" maxlength="30"></div>
+      <div><label for="sCurrency">Currency</label><select id="sCurrency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SGD</option></select></div>
+      <div><label for="sWho">On this device, I am</label><select id="sWho"></select></div>
+      <div class="full"><label for="sClient">Google OAuth Client ID</label><input id="sClient" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
+      <div class="full"><label for="sApiKey">Google API key (needed only to open a shared cashbook)</label><input id="sApiKey" placeholder="AIza…"></div>
+    </div>
+    <p class="sub" id="bookInfo"></p>
+    <div class="row-actions"><button type="button" id="btnUnlink" class="danger hidden">Unlink this cashbook from this device</button></div>
+
+    <h2 style="margin-block-start:16px">Deleted records</h2>
+    <ul class="plist" id="delRecList"></ul>
+
+    <details>
+      <summary>How to connect Google Drive (one-time, ~15 minutes)</summary>
+      <ol class="steps">
+        <li>Host this file at a web address — e.g. GitHub Pages, or on your laptop run <code>python -m http.server 8000</code> in its folder and open <code>http://localhost:8000/cashbook.html</code>. Google sign-in does not work from a file opened by double-click.</li>
+        <li>Go to <b>console.cloud.google.com</b> → create a project → <b>APIs &amp; Services → Library</b> → enable <b>Google Drive API</b> and <b>Google Picker API</b>.</li>
+        <li><b>OAuth consent screen</b>: choose <i>External</i>, fill in the app name, add the scope <code>…/auth/drive.file</code> (“see, edit, create and delete only the specific Google Drive files you use with this app”), and under <b>Test users</b> add both your Gmail addresses.</li>
+        <li><b>Credentials → Create credentials → OAuth client ID → Web application</b>. Add the page's address (e.g. <code>http://localhost:8000</code>) under <i>Authorised JavaScript origins</i> and the full page URL under <i>Authorised redirect URIs</i>. Paste the Client ID above.</li>
+        <li><b>Credentials → Create credentials → API key</b>. Restrict it to the <i>Google Picker API</i> and to your page's address. Paste it above.</li>
+        <li>Save, click <b>Connect Google Drive</b>, then <b>Create cashbook</b>. Click <b>👥 Share</b> and enter your husband's Gmail.</li>
+        <li>On his device: enter the same Client ID and API key, connect, and click <b>Open shared cashbook</b> → pick “Household Cashbook”. Done — you both edit the same file.</li>
+      </ol>
+      <p class="sub">Until you connect, everything is kept only in this browser and is merged into Drive the next time you connect.</p>
+    </details>
+    <div class="row-actions">
+      <button class="primary" value="save">Save</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+<script>
+(() => {
+'use strict';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const BOOK_NAME = 'Household Cashbook.json';
+const DRIVE = 'https://www.googleapis.com/drive/v3';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
+const CATS = {
+  expense: ['Groceries','Rent / EMI','Utilities (power, water, gas)','Internet & phone','Fuel & transport','Flights / train / bus','Hotel / stay','Dining out & food','Shopping & clothing','Household help','Health & medicine','Education & kids','Insurance','Investments / SIP','Entertainment & subscriptions','Sightseeing & activities','Gifts & festivals','Venue & catering','Personal care','Home maintenance','Loan repayment','Other'],
+  income: ['Salary','Bonus','Freelance / side income','Interest & dividends','Rental income','Refund / cashback','Gift','Paid from savings','Shared by friends / family','Other']
+};
+const MODES = ['UPI','Credit card','Debit card','Cash','Bank transfer','Auto-debit','Forex card','Other'];
+const FIELD_LABELS = {date:'date', type:'type', amount:'amount', category:'category', source:'source', note:'note', person:'person', mode:'payment mode', recurring:'recurring'};
+const $ = id => document.getElementById(id);
+
+/* ---------- storage ---------- */
+function readJSON(store, key){ try { return JSON.parse(store.getItem(key)); } catch { return null; } }
+const defaults = {me:'Pooja', partner:'Husband', who:'Pooja', currency:'INR', clientId:'', apiKey:'', fileId:''};
+let settings = Object.assign({}, defaults, readJSON(localStorage, 'cb.settings') || {});
+const saveSettings = () => localStorage.setItem('cb.settings', JSON.stringify(settings));
+let book = readJSON(localStorage, 'cb.book') || {records:{}, entries:[], dirty:false};
+const saveBook = () => localStorage.setItem('cb.book', JSON.stringify(book));
+
+/* ---------- helpers ---------- */
+const pad = n => String(n).padStart(2,'0');
+const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const lastDay = m => { const [y,mo]=m.split('-').map(Number); return new Date(y,mo,0).getDate(); };
+const monthLabel = m => { const [y,mo]=m.split('-').map(Number); return new Date(y,mo-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'}); };
+const fmtDate = d => new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const fmtStamp = iso => iso ? new Date(iso).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const money = v => { try { return new Intl.NumberFormat('en-IN',{style:'currency',currency:settings.currency,maximumFractionDigits:2}).format(v); } catch { return Number(v).toFixed(2); } };
+const moneyPdf = v => { try { return new Intl.NumberFormat('en-IN',{style:'currency',currency:settings.currency,currencyDisplay:'code',maximumFractionDigits:2}).format(v).replace(/\u00a0/g,' '); } catch { return settings.currency + ' ' + Number(v).toFixed(2); } };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
+const nowISO = () => new Date().toISOString();
+const days = (a,b) => Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000) + 1;
+const slug = s => s.replace(/[^\w\-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').toLowerCase() || 'record';
+
+/* ---------- migrate data saved by earlier versions of this page (this device only) ---------- */
+(function migrate(){
+  if (localStorage.getItem('cb.migrated3')) return;
+  const idx = readJSON(localStorage, 'cb.records') || {};
+  for (const [id, m] of Object.entries(idx)) {
+    if (!book.records[id]) book.records[id] = {id, name:m.name, start:m.start||'', end:m.end||'', createdAt:m.createdAt||nowISO(), updatedAt:m.updatedAt||nowISO(), createdBy:m.createdBy||settings.who};
+    const d = readJSON(localStorage, 'cb.rec.' + id);
+    for (const e of (d && d.entries) || []) if (!book.entries.some(x => x.id === e.id)) book.entries.push(Object.assign({}, e, {recordId:id}));
+  }
+  for (let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i); const mm = k && /^cb\.month\.(\d{4}-\d{2})$/.exec(k); if (!mm) continue;
+    const mo = mm[1], old = readJSON(localStorage, k);
+    if (!old || !old.entries || !old.entries.length || book.records[mo]) continue;
+    book.records[mo] = {id:mo, name:monthLabel(mo), start:mo+'-01', end:mo+'-'+pad(lastDay(mo)), createdAt:nowISO(), updatedAt:nowISO(), createdBy:settings.who};
+    for (const e of old.entries) book.entries.push(Object.assign({}, e, {recordId:mo}));
+  }
+  if (Object.keys(book.records).length) book.dirty = true;
+  saveBook(); localStorage.setItem('cb.migrated3', '1');
+})();
+
+/* ---------- state ---------- */
+let currentId = sessionStorage.getItem('cb.current') || localStorage.getItem('cb.lastRecord') || '';
+let editingId = null;
+let token = readJSON(sessionStorage,'cb.token');
+if (token && token.exp < Date.now()) token = null;
+let queue = Promise.resolve();
+let syncTimer = null;
+const meta = () => { const r = book.records[currentId]; return r && !r.deleted ? r : null; };
+const recEntries = id => book.entries.filter(e => e.recordId === id);
+const live = () => recEntries(currentId).filter(e => !e.deleted);
+
+/* ---------- OAuth (implicit flow) ---------- */
+const redirectUri = () => location.origin + location.pathname;
+function handleRedirect(){
+  if (!location.hash || location.hash.length < 2) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (!p.has('access_token') && !p.has('error')) return;
+  const expected = sessionStorage.getItem('cb.oauthState');
+  sessionStorage.removeItem('cb.oauthState');
+  history.replaceState(null, '', location.pathname + location.search);
+  if (p.get('error')) { showBanner('Google sign-in was cancelled or failed: ' + p.get('error'), true); return; }
+  if (!expected || p.get('state') !== expected) { showBanner('Sign-in response did not match this page; please connect again.', true); return; }
+  token = {access: p.get('access_token'), exp: Date.now() + (Number(p.get('expires_in')||3600) - 60) * 1000};
+  sessionStorage.setItem('cb.token', JSON.stringify(token));
+}
+function signIn(){
+  if (!settings.clientId) { openSettings(); showBanner('Add your Google OAuth Client ID in Settings first (see the setup steps there).'); return; }
+  if (location.protocol === 'file:') { showBanner('Google sign-in needs the page to be opened from a web address (e.g. http://localhost:8000/…), not as a local file. See Settings → How to connect.', true); return; }
+  const state = uid();
+  sessionStorage.setItem('cb.oauthState', state);
+  sessionStorage.setItem('cb.current', currentId);
+  const q = new URLSearchParams({client_id:settings.clientId, redirect_uri:redirectUri(), response_type:'token', scope:SCOPE, state, prompt:'select_account'});
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + q.toString());
+}
+function signOut(){
+  if (token) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token.access), {method:'POST'}).catch(()=>{});
+  token = null; sessionStorage.removeItem('cb.token'); $('userLabel').textContent=''; updateAuthUI(); render(); setStatus('idle');
+}
+const connected = () => !!token && token.exp > Date.now();
+
+/* ---------- Drive API (only the one cashbook file) ---------- */
+async function api(url, opts={}){
+  if (!connected()) { const e = new Error('Not connected to Google Drive.'); e.status = 0; throw e; }
+  const res = await fetch(url, Object.assign({}, opts, {headers: Object.assign({Authorization:'Bearer ' + token.access}, opts.headers||{})}));
+  if (res.status === 401) { token=null; sessionStorage.removeItem('cb.token'); updateAuthUI(); const e = new Error('Your Google session expired — click Connect Google Drive again.'); e.status = 401; throw e; }
+  if (!res.ok) { let msg = String(res.status); try { const j = await res.json(); msg = (j.error && j.error.message) || msg; } catch {} const e = new Error('Google Drive: ' + msg); e.status = res.status; throw e; }
+  return res;
+}
+async function whoAmI(){ try { const j = await (await api(DRIVE + '/about?fields=user(emailAddress)')).json(); $('userLabel').textContent = j.user.emailAddress; } catch {} }
+async function discoverBook(){
+  const q = `name='${BOOK_NAME}' and trashed=false`;
+  const j = await (await api(DRIVE + '/files?' + new URLSearchParams({q, fields:'files(id,modifiedTime)', orderBy:'modifiedTime desc', pageSize:'5'}))).json();
+  if (j.files && j.files.length) { settings.fileId = j.files[0].id; saveSettings(); }
+}
+function serialise(b){ return JSON.stringify({app:'household-cashbook', version:3, savedAt:nowISO(), records:b.records, entries:b.entries}); }
+function normalise(d){ return {records: (d && typeof d.records === 'object' && d.records) || {}, entries: (d && Array.isArray(d.entries) && d.entries) || []}; }
+async function downloadBook(){
+  const t = await (await api(DRIVE + '/files/' + encodeURIComponent(settings.fileId) + '?alt=media', {cache:'no-store'})).text();
+  try { return normalise(JSON.parse(t)); } catch { throw new Error('The cashbook file in Drive could not be read.'); }
+}
+async function uploadBook(b){
+  await api(UPLOAD + '/files/' + encodeURIComponent(settings.fileId) + '?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:serialise(b)});
+}
+async function createBook(){
+  if (!connected()) { signIn(); return; }
+  const boundary = 'cb' + uid().replace(/-/g,'');
+  const metaJson = JSON.stringify({name:BOOK_NAME, mimeType:'application/json', description:'Household Cashbook data — open it with the cashbook page.'});
+  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metaJson}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${serialise(book)}\r\n--${boundary}--`;
+  try {
+    setStatus('busy','Creating your cashbook in Google Drive…');
+    const r = await api(UPLOAD + '/files?uploadType=multipart&fields=id', {method:'POST', headers:{'Content-Type':'multipart/related; boundary=' + boundary}, body});
+    settings.fileId = (await r.json()).id; saveSettings();
+    book.dirty = false; saveBook(); render(); setStatus('ok');
+    showBanner('Cashbook created in your Google Drive. Click 👥 Share to give your partner access.');
+  } catch (e) { setStatus('err', e.message); }
+}
+
+/* ---------- merge (so both partners can edit at once) ---------- */
+function newer(a, b){ return !a ? b : !b ? a : ((b.updatedAt||'') > (a.updatedAt||'') ? b : a); }
+function mergeBooks(a, b){
+  const records = {};
+  for (const id of new Set([...Object.keys(a.records), ...Object.keys(b.records)])) records[id] = newer(a.records[id], b.records[id]);
+  const map = new Map();
+  for (const e of [...a.entries, ...b.entries]) map.set(e.id, newer(map.get(e.id), e));
+  return {records, entries: [...map.values()].sort((x,y) => x.id < y.id ? -1 : 1)};
+}
+const canon = b => JSON.stringify({r: Object.keys(b.records).sort().map(k => b.records[k]), e: [...b.entries].sort((x,y) => x.id < y.id ? -1 : 1)});
+
+/* ---------- sync ---------- */
+function enqueue(fn){ queue = queue.then(fn, fn); return queue; }
+function scheduleSync(delay=600){ clearTimeout(syncTimer); if (!connected()) { setStatus('idle'); return; } syncTimer = setTimeout(() => enqueue(syncBook), delay); }
+async function syncBook(){
+  if (!connected()) return;
+  try {
+    if (!settings.fileId) { await discoverBook(); if (!settings.fileId) { render(); setStatus('busy','Connected — link your cashbook below'); return; } }
+    setStatus('busy','Syncing with Google Drive…');
+    const before = JSON.stringify(book);
+    const remote = await downloadBook();
+    const merged = mergeBooks(remote, book);
+    if (canon(merged) !== canon(remote)) await uploadBook(merged);
+    const changedMeanwhile = JSON.stringify(book) !== before;
+    book = changedMeanwhile ? Object.assign(mergeBooks(merged, book), {dirty:true}) : Object.assign(merged, {dirty:false});
+    saveBook(); render(); setStatus('ok');
+    if (changedMeanwhile) scheduleSync();
+  } catch (e) {
+    if (e.status === 404 || e.status === 403) {
+      settings.fileId = ''; saveSettings(); render();
+      setStatus('err', 'The cashbook file could not be opened (it may have been deleted or your access removed). Link it again below.');
+    } else setStatus('err', e.message);
+  }
+}
+function commit(){ book.dirty = true; saveBook(); render(); if (connected() && settings.fileId) scheduleSync(); else setStatus('idle'); }
+
+/* ---------- Google file picker (for the partner's one-time pick) ---------- */
+function loadScript(src){ return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('load')); document.head.appendChild(sc); }); }
+let pickerReady = null;
+async function openSharedPicker(){
+  if (!connected()) { signIn(); return; }
+  if (!settings.apiKey) { openSettings(); showBanner('Add the Google API key in Settings first — it is needed to open a shared cashbook.', true); return; }
+  try {
+    if (!pickerReady) pickerReady = loadScript('https://apis.google.com/js/api.js').then(() => new Promise(r => window.gapi.load('picker', {callback:r})));
+    await pickerReady;
+  } catch { pickerReady = null; showBanner('Could not load Google\u2019s file picker. Check your internet connection and try again.', true); return; }
+  const g = window.google.picker;
+  const shared = new g.DocsView(g.ViewId.DOCS).setOwnedByMe(false).setMimeTypes('application/json').setQuery('Household Cashbook').setMode(g.DocsViewMode.LIST);
+  const all = new g.DocsView(g.ViewId.DOCS).setMimeTypes('application/json').setQuery('Household Cashbook').setMode(g.DocsViewMode.LIST);
+  new g.PickerBuilder()
+    .addView(shared).addView(all)
+    .setOAuthToken(token.access).setDeveloperKey(settings.apiKey).setAppId(settings.clientId.split('-')[0])
+    .setTitle('Choose the shared “Household Cashbook”')
+    .setCallback(d => {
+      if (d[g.Response.ACTION] !== g.Action.PICKED) return;
+      const doc = d[g.Response.DOCUMENTS][0];
+      settings.fileId = doc[g.Document.ID]; saveSettings();
+      showBanner('Linked to the shared cashbook. Loading…');
+      enqueue(syncBook);
+    })
+    .build().setVisible(true);
+}
+
+/* ---------- sharing ---------- */
+async function openShare(){
+  if (!connected() || !settings.fileId) return;
+  $('shMsg').textContent = ''; $('shEmail').value = '';
+  $('shareDlg').showModal(); loadPeople();
+}
+async function loadPeople(){
+  const ul = $('shList');
+  try {
+    const j = await (await api(DRIVE + '/files/' + encodeURIComponent(settings.fileId) + '/permissions?fields=permissions(id,emailAddress,displayName,role,type)')).json();
+    ul.replaceChildren(...(j.permissions || []).map(p => {
+      const li = document.createElement('li');
+      const span = document.createElement('span'); span.textContent = `${p.displayName || p.emailAddress || p.type} ${p.emailAddress ? '(' + p.emailAddress + ')' : ''} — ${p.role === 'owner' ? 'owner' : p.role === 'writer' ? 'can edit' : p.role}`;
+      li.appendChild(span);
+      if (p.role !== 'owner') { const b = document.createElement('button'); b.type='button'; b.className='link danger'; b.textContent='Remove access'; b.dataset.perm = p.id; b.dataset.who = p.emailAddress || p.displayName || ''; li.appendChild(b); }
+      return li;
+    }));
+  } catch (e) { const li = document.createElement('li'); li.className = 'sub'; li.textContent = 'Only the owner can see who has access. ' + (e.status === 403 ? '' : e.message); ul.replaceChildren(li); }
+}
+async function doShare(){
+  const email = $('shEmail').value.trim(), msg = $('shMsg');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Enter a valid email address.'; return; }
+  $('btnDoShare').disabled = true; msg.textContent = '';
+  try {
+    const note = `I've shared our Household Cashbook with you. Open the cashbook page (${redirectUri()}), connect Google Drive and click "Open shared cashbook".`;
+    await api(DRIVE + '/files/' + encodeURIComponent(settings.fileId) + '/permissions?' + new URLSearchParams({sendNotificationEmail:'true', emailMessage:note}), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({role:'writer', type:'user', emailAddress:email})});
+    msg.style.color = 'var(--income)'; msg.textContent = `Done — ${email} can now edit the cashbook and has been emailed.`;
+    $('shEmail').value = ''; loadPeople();
+  } catch (e) { msg.style.color = ''; msg.textContent = e.message; }
+  finally { $('btnDoShare').disabled = false; }
+}
+async function removePerson(pid, who){
+  if (!confirm(`Remove ${who || 'this person'}'s access to the cashbook?`)) return;
+  try { await api(DRIVE + '/files/' + encodeURIComponent(settings.fileId) + '/permissions/' + encodeURIComponent(pid), {method:'DELETE'}); loadPeople(); }
+  catch (e) { $('shMsg').textContent = e.message; }
+}
+
+/* ---------- records ---------- */
+function sortedRecords(){
+  return Object.values(book.records).filter(r => !r.deleted)
+    .sort((a,b) => (b.start || b.createdAt || '').localeCompare(a.start || a.createdAt || '') || a.name.localeCompare(b.name));
+}
+function pickDefault(){
+  const t = todayISO(); const recs = sortedRecords();
+  const cur = recs.find(r => r.start && r.end && r.start <= t && t <= r.end);
+  return cur ? cur.id : (recs.length ? recs[0].id : '');
+}
+function openRecord(id){
+  if (!book.records[id] || book.records[id].deleted) id = pickDefault();
+  if (id !== currentId) { currentId = id; cancelEdit(); }
+  sessionStorage.setItem('cb.current', id); localStorage.setItem('cb.lastRecord', id);
+  render();
+}
+let recDlgMode = 'new';
+function openRecordDialog(mode){
+  recDlgMode = mode; $('recDlgMsg').textContent = '';
+  const m = mode === 'edit' ? meta() : null;
+  $('recDlgTitle').textContent = m ? 'Edit record' : 'New record';
+  $('btnSaveRecord').textContent = m ? 'Save' : 'Create record';
+  $('rName').value = m ? m.name : ''; $('rStart').value = m ? (m.start||'') : ''; $('rEnd').value = m ? (m.end||'') : '';
+  $('recordDlg').showModal(); $('rName').focus();
+}
+function fillThisMonth(){
+  const mo = todayISO().slice(0,7);
+  if (!$('rName').value.trim()) $('rName').value = monthLabel(mo);
+  $('rStart').value = mo + '-01'; $('rEnd').value = mo + '-' + pad(lastDay(mo));
+}
+function saveRecordDialog(ev){
+  if (!ev.submitter || ev.submitter.value !== 'save') return;
+  const msg = $('recDlgMsg');
+  const name = $('rName').value.trim(), start = $('rStart').value, end = $('rEnd').value;
+  if (!name) { ev.preventDefault(); msg.textContent = 'Give the record a name, e.g. “December 2026” or “Coorg trip”.'; return; }
+  if (start && end && end < start) { ev.preventDefault(); msg.textContent = 'The end date is before the start date.'; return; }
+  if (recDlgMode === 'edit') {
+    const cur = meta();
+    const outside = live().filter(e => (start && e.date < start) || (end && e.date > end)).length;
+    if (outside && !confirm(`${outside} entr${outside===1?'y is':'ies are'} outside the new dates. Keep them anyway?`)) { ev.preventDefault(); return; }
+    book.records[cur.id] = Object.assign({}, cur, {name, start, end, updatedAt:nowISO(), updatedBy:settings.who}); commit(); return;
+  }
+  const dup = sortedRecords().find(r => r.name.trim().toLowerCase() === name.toLowerCase());
+  if (dup && !confirm(`A record called “${dup.name}” already exists. Create another one with the same name?`)) { ev.preventDefault(); return; }
+  const m = {id:'r-' + uid().slice(0,13), name, start, end, createdAt:nowISO(), updatedAt:nowISO(), createdBy:settings.who, updatedBy:settings.who};
+  book.records[m.id] = m; currentId = m.id; cancelEdit(); openRecord(m.id); commit();
+}
+function deleteRecord(){
+  const m = meta(); if (!m) return;
+  const n = live().length;
+  if (!confirm(`Delete the record “${m.name}”${n ? ` and its ${n} entr${n===1?'y':'ies'}` : ''}?\n\nYou can restore it later from Settings → Deleted records.`)) return;
+  book.records[m.id] = Object.assign({}, m, {deleted:true, deletedAt:nowISO(), deletedBy:settings.who, updatedAt:nowISO(), updatedBy:settings.who});
+  const id = m.id;
+  openRecord(pickDefault()); commit();
+  showBanner(`“${m.name}” deleted.`, false, {label:'Undo', fn:() => restoreRecord(id)});
+}
+function restoreRecord(id){
+  const r = book.records[id]; if (!r) return;
+  book.records[id] = Object.assign({}, r, {deleted:false, updatedAt:nowISO(), updatedBy:settings.who});
+  openRecord(id); commit(); showBanner(`“${r.name}” restored.`);
+}
+
+/* ---------- UI: status & banner ---------- */
+function setStatus(kind, text){
+  $('syncDot').className = 'dot' + (kind==='ok'?' ok':kind==='busy'?' busy':kind==='err'?' err':'');
+  if (kind === 'idle') text = connected() ? (settings.fileId ? 'Connected' : 'Connected — link your cashbook below') : (book.dirty ? 'Not connected — changes saved on this device, will sync when you connect' : 'Not connected — saving on this device only');
+  if (kind === 'ok') text = 'Synced with Google Drive · ' + new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  $('syncText').textContent = text || '';
+  if (kind === 'err') showBanner(text, true);
+}
+let bannerAction = null;
+function showBanner(text, isErr, action){
+  const b = $('banner'); $('bannerText').textContent = text; b.className = 'banner' + (isErr ? ' err' : '');
+  bannerAction = action ? action.fn : null;
+  $('bannerBtn').textContent = action ? action.label : ''; $('bannerBtn').classList.toggle('hidden', !action);
+  clearTimeout(showBanner.t); showBanner.t = setTimeout(() => { b.classList.add('hidden'); bannerAction = null; }, action ? 15000 : 12000);
+}
+function updateAuthUI(){
+  $('btnSignIn').classList.toggle('hidden', connected());
+  $('btnSignOut').classList.toggle('hidden', !connected());
+  $('btnShare').classList.toggle('hidden', !(connected() && settings.fileId));
+  $('btnReload').disabled = !(connected() && settings.fileId);
+  $('setupCard').classList.toggle('hidden', !(connected() && !settings.fileId));
+}
+
+/* ---------- UI: entry form ---------- */
+const people = () => [settings.me || 'Me', settings.partner || 'Partner', 'Joint'];
+function fillSelect(sel, items, selected){ sel.replaceChildren(...items.map(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; if (v===selected) o.selected=true; return o; })); }
+const curType = () => document.querySelector('input[name=type]:checked').value;
+function onTypeChange(keepCat){
+  const t = curType(); const list = (t === 'income' ? CATS.income : CATS.expense).slice();
+  if (keepCat && !list.includes(keepCat)) list.unshift(keepCat);
+  fillSelect($('fCategory'), list, keepCat);
+  $('fSourceLbl').textContent = t === 'expense' ? 'Source of expense (shop, vendor, payee)' : 'Income from (employer, client, bank, person)';
+  $('fSource').placeholder = t === 'expense' ? 'e.g. BigBasket, MakeMyTrip, BESCOM' : 'e.g. Employer name, HDFC FD';
+}
+function dateBounds(){ const m = meta(); return {min: m && m.start || '', max: m && m.end || ''}; }
+function resetForm(){
+  $('entryForm').reset(); onTypeChange();
+  fillSelect($('fPerson'), people(), settings.who);
+  fillSelect($('fMode'), MODES, 'UPI');
+  const {min, max} = dateBounds(); const t = todayISO();
+  $('fDate').min = min; $('fDate').max = max;
+  $('fDate').value = (min && t < min) ? min : (max && t > max) ? max : t;
+}
+function startEdit(id){
+  const e = book.entries.find(x => x.id === id); if (!e) return;
+  editingId = id;
+  document.querySelector(`input[name=type][value=${e.type}]`).checked = true;
+  onTypeChange(e.category);
+  $('fDate').value = e.date; $('fAmount').value = e.amount; $('fSource').value = e.source || ''; $('fNote').value = e.note || '';
+  fillSelect($('fPerson'), people().includes(e.person) ? people() : [e.person, ...people()], e.person); fillSelect($('fMode'), MODES.includes(e.mode) ? MODES : [e.mode, ...MODES], e.mode);
+  $('fRecurring').value = e.recurring ? 'yes' : 'no';
+  $('formTitle').textContent = 'Correct this entry'; $('btnSubmit').textContent = 'Save correction'; $('btnCancelEdit').classList.remove('hidden');
+  $('formCard').scrollIntoView({behavior:'smooth', block:'start'}); $('fAmount').focus({preventScroll:true});
+  render();
+}
+function cancelEdit(){ editingId = null; $('formTitle').textContent='Add an entry'; $('btnSubmit').textContent='Add entry'; $('btnCancelEdit').classList.add('hidden'); resetForm(); }
+function fmtVal(field, v){ if (field === 'amount') return money(v); if (field === 'date') return fmtDate(v); if (field === 'recurring') return v ? 'yes' : 'no'; if (field === 'type') return v === 'income' ? 'Income' : 'Expense'; return v ? `“${v}”` : '(blank)'; }
+function submitForm(ev){
+  ev.preventDefault();
+  const m = meta(); if (!m) return;
+  const amount = Math.round(parseFloat($('fAmount').value) * 100) / 100;
+  if (!(amount > 0)) { showBanner('Enter an amount greater than zero.', true); return; }
+  const date = $('fDate').value, {min, max} = dateBounds();
+  if (!date) { showBanner('Choose a date.', true); return; }
+  if ((min && date < min) || (max && date > max)) { showBanner(`The date must be between ${fmtDate(min||date)} and ${fmtDate(max||date)} for this record.`, true); return; }
+  const now = nowISO();
+  const data = {type:curType(), date, amount, category:$('fCategory').value, source:$('fSource').value.trim(), note:$('fNote').value.trim(), person:$('fPerson').value, mode:$('fMode').value, recurring:$('fRecurring').value==='yes'};
+  if (editingId) {
+    const i = book.entries.findIndex(x => x.id === editingId); const old = book.entries[i];
+    const changes = {};
+    for (const k of Object.keys(data)) if (String(old[k] ?? '') !== String(data[k] ?? '')) changes[k] = [old[k] ?? '', data[k]];
+    if (!Object.keys(changes).length) { cancelEdit(); render(); return; }
+    const history = (old.history || []).concat([{at:now, by:settings.who, changes}]).slice(-20);
+    book.entries[i] = Object.assign({}, old, data, {updatedAt:now, updatedBy:settings.who, history});
+    showBanner('Entry corrected.');
+  } else {
+    book.entries.push(Object.assign({id:uid(), recordId:m.id, createdAt:now, createdBy:settings.who, updatedAt:now, updatedBy:settings.who, deleted:false, history:[]}, data));
+  }
+  cancelEdit(); commit();
+}
+function setDeleted(id, flag){
+  const i = book.entries.findIndex(x => x.id === id); if (i < 0) return;
+  const now = nowISO(), e = book.entries[i];
+  book.entries[i] = Object.assign({}, e, {deleted:flag, updatedAt:now, updatedBy:settings.who, history:(e.history||[]).concat([{at:now, by:settings.who, action: flag ? 'deleted' : 'restored'}]).slice(-20)});
+  if (editingId === id) cancelEdit();
+  commit();
+}
+function deleteEntry(id){
+  const e = book.entries.find(x => x.id === id); if (!e) return;
+  if (!confirm(`Delete ${e.category} — ${money(e.amount)}?`)) return;
+  setDeleted(id, true);
+  showBanner('Entry deleted.', false, {label:'Undo', fn:() => setDeleted(id, false)});
+}
+function copyRecurring(){
+  const m = meta(); if (!m) return;
+  const recs = sortedRecords(); const prev = recs[recs.findIndex(r => r.id === m.id) + 1];
+  if (!prev) { showBanner('There is no earlier record to copy from.'); return; }
+  const rec = recEntries(prev.id).filter(e => !e.deleted && e.recurring);
+  if (!rec.length) { showBanner(`No entries in “${prev.name}” are marked “Recurring”.`); return; }
+  const have = new Set(live().map(e => e.copiedFrom).filter(Boolean));
+  const {min, max} = dateBounds(); const now = nowISO(); let n = 0;
+  for (const e of rec) {
+    if (have.has(e.id)) continue;
+    let date = e.date;
+    if (min) { const mo = min.slice(0,7); date = `${mo}-${pad(Math.min(Number(e.date.slice(8,10)), lastDay(mo)))}`; if (date < min) date = min; }
+    if (max && date > max) date = max;
+    const copy = {};
+    for (const k of ['type','amount','category','source','note','person','mode','recurring']) copy[k] = e[k];
+    book.entries.push(Object.assign(copy, {id:uid(), recordId:m.id, copiedFrom:e.id, date, createdAt:now, createdBy:settings.who, updatedAt:now, updatedBy:settings.who, deleted:false, history:[]})); n++;
+  }
+  if (!n) { showBanner('Recurring entries were already copied into this record.'); return; }
+  showBanner(`Copied ${n} recurring entr${n===1?'y':'ies'} from “${prev.name}” — correct the amounts if they changed.`);
+  commit();
+}
+function exportCSV(){
+  const m = meta(); if (!m) return;
+  const rows = [['Record','Date','Type','Category','Source','Amount','Who','Payment mode','Recurring','Note','Added by','Added on','Last changed by','Last changed on']];
+  for (const e of live().sort((a,b)=>a.date.localeCompare(b.date))) rows.push([m.name,e.date,e.type,e.category,e.source,e.amount,e.person,e.mode,e.recurring?'yes':'no',e.note,e.createdBy||'',fmtStamp(e.createdAt),e.updatedBy||'',fmtStamp(e.updatedAt)]);
+  const csv = rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }).join(',')).join('\r\n');
+  saveBlob(new Blob(['\ufeff' + csv], {type:'text/csv'}), 'cashbook-' + slug(m.name) + '.csv');
+}
+function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1000); }
+
+/* ---------- PDF: built inside the page, no outside code ---------- */
+const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function pdfText(s){
+  return String(s ?? '').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014\u2212]/g,'-').replace(/\u2026/g,'...').replace(/\u20b9/g,'Rs.').replace(/[\u00a0\u202f]/g,' ').replace(/\u2192/g,'->')
+    .replace(/[^\x20-\x7e\xa1-\xff]/g,'?');
+}
+function textW(s, size, bold){ let w = 0; for (const ch of s) { const c = ch.charCodeAt(0); w += (c >= 32 && c <= 126 ? HELV[c-32] : 556); } return w * size / 1000 * (bold ? 1.07 : 1); }
+const pdfEsc = s => s.replace(/[\\()]/g, m => '\\' + m).replace(/[\xa1-\xff]/g, c => '\\' + c.charCodeAt(0).toString(8).padStart(3,'0'));
+const n2 = v => (Math.round(v*100)/100).toString();
+const rgb = c => c.map(v => n2(v/255)).join(' ');
+class Pdf {
+  constructor(){ this.W = 595.28; this.H = 841.89; this.M = 40; this.pages = []; this.addPage(); }
+  addPage(){ this.ops = []; this.pages.push(this.ops); this.y = this.H - this.M; }
+  text(x, y, s, o={}){ const t = pdfText(s), size = o.size || 9, w = textW(t, size, o.bold); if (o.align === 'right') x -= w; this.ops.push(`BT /${o.bold?'F2':'F1'} ${size} Tf ${rgb(o.color||[0,0,0])} rg ${n2(x)} ${n2(y)} Td (${pdfEsc(t)}) Tj ET`); }
+  rect(x, y, w, h, color){ this.ops.push(`${rgb(color)} rg ${n2(x)} ${n2(y)} ${n2(w)} ${n2(h)} re f`); }
+  line(x1, y1, x2, y2, color=[210,214,222]){ this.ops.push(`${rgb(color)} RG 0.5 w ${n2(x1)} ${n2(y1)} m ${n2(x2)} ${n2(y2)} l S`); }
+  wrap(s, width, size, bold, maxLines=3){
+    const words = pdfText(s).split(/\s+/).filter(Boolean); const lines = []; let cur = '';
+    for (let w of words) {
+      while (textW(w, size, bold) > width) { let k = w.length; while (k > 1 && textW(w.slice(0,k), size, bold) > width) k--; if (cur) { lines.push(cur); cur = ''; } lines.push(w.slice(0,k)); w = w.slice(k); }
+      const t = cur ? cur + ' ' + w : w;
+      if (textW(t, size, bold) <= width) cur = t; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { lines.length = maxLines; let l = lines[maxLines-1]; while (l && textW(l + '...', size, bold) > width) l = l.slice(0,-1); lines[maxLines-1] = l + '...'; }
+    return lines.length ? lines : [''];
+  }
+  ensure(h){ if (this.y - h < this.M + 20) { this.addPage(); return true; } return false; }
+  table(title, cols, rows){
+    const size = 8.5, lh = 10.5, x0 = this.M, total = cols.reduce((s,c)=>s+c.w,0);
+    const header = () => {
+      this.rect(x0, this.y - 16, total, 16, [47,91,211]); let x = x0;
+      for (const c of cols) { this.text(c.align==='right' ? x + c.w - 4 : x + 4, this.y - 11.5, c.t, {size, bold:true, color:[255,255,255], align:c.align}); x += c.w; }
+      this.y -= 16;
+    };
+    if (title) { this.ensure(50); this.text(x0, this.y - 12, title, {size:11, bold:true}); this.y -= 20; }
+    this.ensure(36); header();
+    rows.forEach((r, ri) => {
+      const cells = r.map((v, i) => { const o = (v && typeof v === 'object') ? v : {v}; return Object.assign({}, o, {lines: this.wrap(o.v, cols[i].w - 8, size, o.bold, cols[i].max || 3)}); });
+      const h = Math.max(...cells.map(c => c.lines.length)) * lh + 6;
+      if (this.ensure(h)) header();
+      if (ri % 2) this.rect(x0, this.y - h, total, h, [244,246,250]);
+      let x = x0;
+      cells.forEach((c, i) => { c.lines.forEach((l, li) => this.text(cols[i].align==='right' ? x + cols[i].w - 4 : x + 4, this.y - 11 - li*lh, l, {size, bold:c.bold, color:c.color, align:cols[i].align})); x += cols[i].w; });
+      this.y -= h; this.line(x0, this.y, x0 + total, this.y);
+    });
+    this.y -= 18;
+  }
+  output(){
+    const objs = [];
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    const kids = [];
+    this.pages.forEach((ops, i) => {
+      const p = 5 + i*2, c = p + 1; kids.push(`${p} 0 R`);
+      const stream = ops.join('\n');
+      objs[p] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${c} 0 R >>`;
+      objs[c] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+    });
+    objs[2] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${this.pages.length} >>`;
+    let out = '%PDF-1.4\n'; const offs = [];
+    for (let i = 1; i < objs.length; i++) { offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+    const xref = out.length;
+    out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+    out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new Blob([out], {type:'application/pdf'});
+  }
+}
+function downloadPdf(){
+  const m = meta(); if (!m) return;
+  try {
+    const pdf = new Pdf(), M = pdf.M;
+    const all = live().sort((a,b) => a.date.localeCompare(b.date) || (a.createdAt||'').localeCompare(b.createdAt||''));
+    let inc=0, exp=0; const byCat={}, bySrc={}, byPerson={};
+    for (const e of all) {
+      if (e.type==='income') { inc+=e.amount; bySrc[e.category]=(bySrc[e.category]||0)+e.amount; }
+      else { exp+=e.amount; byCat[e.category]=(byCat[e.category]||0)+e.amount; byPerson[e.person]=(byPerson[e.person]||0)+e.amount; }
+    }
+    pdf.text(M, pdf.y - 14, m.name, {size:18, bold:true}); pdf.y -= 32;
+    const dates = m.start && m.end ? `${fmtDate(m.start)} - ${fmtDate(m.end)}` : m.start ? `from ${fmtDate(m.start)}` : m.end ? `until ${fmtDate(m.end)}` : 'No dates set';
+    pdf.text(M, pdf.y, dates, {size:10, color:[90,96,110]}); pdf.y -= 14;
+    pdf.text(M, pdf.y, `Household Cashbook  |  generated ${fmtStamp(nowISO())} by ${settings.who}`, {size:9, color:[90,96,110]}); pdf.y -= 22;
+    const summary = [['Income', moneyPdf(inc)], ['Expenses', moneyPdf(exp)], ['Balance', {v:moneyPdf(inc-exp), bold:true, color: inc-exp >= 0 ? [27,138,75] : [196,56,47]}]];
+    if (inc > 0) summary.push(['Savings rate', Math.round((inc-exp)/inc*100) + '%']);
+    if (m.start && m.end) summary.push([`Spend per day (${days(m.start,m.end)} days)`, moneyPdf(exp / Math.max(1, days(m.start,m.end)))]);
+    summary.push(['Number of entries', String(all.length)]);
+    pdf.table('Summary', [{t:'',w:200},{t:'',w:140,align:'right'}], summary);
+    const breakdown = (title, map) => {
+      const tot = Object.values(map).reduce((s,v)=>s+v,0); if (!tot) return;
+      const rows = Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([k,v]) => [k, moneyPdf(v), Math.round(v/tot*100) + '%']);
+      rows.push([{v:'Total', bold:true}, {v:moneyPdf(tot), bold:true}, '100%']);
+      pdf.table(title, [{t:'Category',w:260},{t:'Amount',w:150,align:'right'},{t:'Share',w:70,align:'right'}], rows);
+    };
+    breakdown('Expenses by category', byCat);
+    breakdown('Income / funding by source', bySrc);
+    breakdown('Expenses by person', byPerson);
+    const rows = all.map(e => [fmtDate(e.date), e.type==='income' ? 'Income' : 'Expense', e.category + (e.recurring ? ' (recurring)' : ''), [e.source, e.note].filter(Boolean).join(' - '), e.person || '', e.mode || '',
+      {v:(e.type==='income' ? '+ ' : '- ') + moneyPdf(e.amount), color: e.type==='income' ? [27,138,75] : [196,56,47]}]);
+    pdf.table('Entries', [{t:'Date',w:62},{t:'Type',w:46},{t:'Category',w:95},{t:'Source / note',w:120},{t:'Who',w:52},{t:'Mode',w:58},{t:'Amount',w:82,align:'right'}], rows.length ? rows : [['No entries','','','','','','']]);
+    const n = pdf.pages.length;
+    pdf.pages.forEach((ops, i) => { pdf.ops = ops; pdf.text(pdf.W - M, 22, `${m.name}  -  page ${i+1} of ${n}`, {size:8, color:[120,120,120], align:'right'}); });
+    saveBlob(pdf.output(), 'cashbook-' + slug(m.name) + '.pdf');
+  } catch (e) { showBanner('Could not create the PDF: ' + e.message, true); }
+}
+
+/* ---------- UI: render ---------- */
+function bars(container, title, map, cls){
+  const total = Object.values(map).reduce((s,v)=>s+v,0);
+  const items = Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  const frag = document.createDocumentFragment();
+  const h = document.createElement('div'); h.className='sub'; h.style.marginBlockEnd='6px'; h.textContent = title; frag.appendChild(h);
+  if (!items.length) { const p=document.createElement('div'); p.className='sub'; p.textContent='Nothing yet.'; frag.appendChild(p); }
+  for (const [k,v] of items) {
+    const b = document.createElement('div'); b.className='bar';
+    const t = document.createElement('div'); t.className='t';
+    const l = document.createElement('span'); l.textContent = k;
+    const r = document.createElement('span'); r.textContent = `${money(v)} · ${total ? Math.round(v/total*100) : 0}%`;
+    t.append(l, r);
+    const tr = document.createElement('div'); tr.className='track';
+    const f = document.createElement('div'); f.className='fill' + (cls ? ' ' + cls : ''); f.style.inlineSize = (total ? v/total*100 : 0) + '%';
+    tr.appendChild(f); b.append(t, tr); frag.appendChild(b);
+  }
+  container.replaceChildren(frag);
+}
+function describeChange(h){
+  if (h.action === 'deleted') return `${h.by} deleted this entry`;
+  if (h.action === 'restored') return `${h.by} restored this entry`;
+  return `${h.by} changed ` + Object.entries(h.changes || {}).map(([k,[a,b]]) => `${FIELD_LABELS[k] || k} ${fmtVal(k,a)} → ${fmtVal(k,b)}`).join('; ');
+}
+function historyNode(e){
+  const hist = e.history || [];
+  const lastEdit = hist.length ? hist[hist.length-1] : null;
+  const added = `Added by ${e.createdBy || '?'} · ${fmtStamp(e.createdAt)}`;
+  if (!lastEdit) { const d = document.createElement('div'); d.className = 'hist'; d.textContent = added; return d; }
+  const det = document.createElement('details'); det.className = 'hist';
+  const sum = document.createElement('summary');
+  sum.textContent = `${lastEdit.action ? (lastEdit.action === 'deleted' ? 'Deleted' : 'Restored') : 'Changed'} by ${lastEdit.by} · ${fmtStamp(lastEdit.at)} — see what changed`;
+  const ul = document.createElement('ul');
+  for (const h of [...hist].reverse()) { const li = document.createElement('li'); li.textContent = `${fmtStamp(h.at)}: ${describeChange(h)}`; ul.appendChild(li); }
+  const li0 = document.createElement('li'); li0.textContent = added; ul.appendChild(li0);
+  det.append(sum, ul); return det;
+}
+function render(){
+  updateAuthUI();
+  const recs = sortedRecords();
+  if (currentId && (!book.records[currentId] || book.records[currentId].deleted)) currentId = pickDefault();
+  if (!currentId && recs.length) currentId = pickDefault();
+  const sel = $('recordPick'); const of = document.createDocumentFragment();
+  if (!recs.length) { const o=document.createElement('option'); o.textContent='No records yet'; o.value=''; of.appendChild(o); }
+  for (const r of recs) { const o=document.createElement('option'); o.value=r.id; o.textContent=r.name; if (r.id===currentId) o.selected=true; of.appendChild(o); }
+  sel.replaceChildren(of); sel.disabled = !recs.length;
+
+  const m = meta();
+  $('emptyState').classList.toggle('hidden', !!m);
+  $('recordView').classList.toggle('hidden', !m);
+  if (!m) return;
+  $('recTitle').textContent = m.name;
+  $('recDates').textContent = m.start && m.end ? `${fmtDate(m.start)} – ${fmtDate(m.end)}` : m.start ? `from ${fmtDate(m.start)}` : m.end ? `until ${fmtDate(m.end)}` : '';
+  $('fDate').min = m.start || ''; $('fDate').max = m.end || '';
+
+  const all = live();
+  let inc=0, exp=0; const byCat={}, bySrc={}, byPerson={};
+  for (const e of all) {
+    if (e.type==='income') { inc+=e.amount; bySrc[e.category]=(bySrc[e.category]||0)+e.amount; }
+    else { exp+=e.amount; byCat[e.category]=(byCat[e.category]||0)+e.amount; byPerson[e.person]=(byPerson[e.person]||0)+e.amount; }
+  }
+  $('kIncome').textContent = money(inc); $('kExpense').textContent = money(exp);
+  const net = inc-exp; $('kNet').textContent = money(net); $('kNet').className = 'val ' + (net>=0?'inc':'exp');
+  if (inc > 0) { $('k4Lbl').textContent = 'Savings rate'; $('k4').textContent = Math.round(net/inc*100) + '%'; }
+  else if (m.start && m.end) { $('k4Lbl').textContent = `Spend per day (${days(m.start,m.end)} days)`; $('k4').textContent = money(exp / Math.max(1, days(m.start,m.end))); }
+  else { $('k4Lbl').textContent = 'Entries'; $('k4').textContent = String(all.length); }
+  bars($('expBars'), 'Expenses by category', byCat);
+  bars($('incBars'), 'Income / funding by source', bySrc, 'in');
+  bars($('personBars'), 'Expenses by person', byPerson);
+
+  const fp = $('filterPerson').value, fc = $('filterCat').value;
+  fillSelect($('filterPerson'), ['', ...people()], fp); $('filterPerson').options[0].textContent='Everyone';
+  const cats = [...new Set(recEntries(currentId).map(e=>e.category))].sort();
+  fillSelect($('filterCat'), ['', ...cats], fc); $('filterCat').options[0].textContent='All categories';
+  const ft=$('filterType').value, txt=$('filterText').value.trim().toLowerCase();
+  const pool = ft === 'deleted' ? recEntries(currentId).filter(e => e.deleted) : all;
+  const rows = pool.filter(e => (!ft||ft==='deleted'||e.type===ft) && (!fp||e.person===fp) && (!fc||e.category===fc) && (!txt || ((e.source||'')+' '+(e.note||'')+' '+e.category).toLowerCase().includes(txt)))
+                  .sort((a,b)=> b.date.localeCompare(a.date) || (b.createdAt||'').localeCompare(a.createdAt||''));
+  const frag = document.createDocumentFragment();
+  for (const e of rows) {
+    const tr = document.createElement('tr'); if (e.deleted) tr.className = 'deleted';
+    if (e.id === editingId) tr.style.outline = '2px solid var(--accent)';
+    const td = (text, cls) => { const c=document.createElement('td'); if (cls) c.className=cls; if (text!==undefined) c.textContent=text; tr.appendChild(c); return c; };
+    td(new Date(e.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'}));
+    const c = td(); const b=document.createElement('div'); b.textContent = e.category + (e.recurring ? ' ↻' : ''); c.appendChild(b);
+    if (e.source || e.note) { const s=document.createElement('div'); s.className='sub'; s.textContent=[e.source,e.note].filter(Boolean).join(' — '); c.appendChild(s); }
+    c.appendChild(historyNode(e));
+    const w = td(); const tg=document.createElement('span'); tg.className='tag'; tg.textContent=e.person; w.appendChild(tg);
+    td(e.mode, 'sub');
+    td((e.type==='income'?'+ ':'− ') + money(e.amount), 'amt ' + (e.type==='income'?'inc':'exp'));
+    const act = td(); act.style.whiteSpace='nowrap';
+    if (e.deleted) { const br=document.createElement('button'); br.type='button'; br.className='link'; br.textContent='Restore'; br.dataset.restore=e.id; act.append(br); }
+    else {
+      const be=document.createElement('button'); be.type='button'; be.className='link'; be.textContent='Edit'; be.dataset.edit=e.id;
+      const bd=document.createElement('button'); bd.type='button'; bd.className='link danger'; bd.textContent='Delete'; bd.dataset.del=e.id;
+      act.append(be, bd);
+    }
+    frag.appendChild(tr);
+  }
+  $('entryRows').replaceChildren(frag);
+  $('emptyMsg').textContent = ft === 'deleted' ? 'No deleted entries in this record.' : 'No entries in this record yet. Add the first one on the left.';
+  $('emptyMsg').classList.toggle('hidden', rows.length>0);
+  $('entryCount').textContent = ft === 'deleted' ? `${rows.length} deleted` : `${rows.length} of ${all.length} entr${all.length===1?'y':'ies'}`;
+  const srcs = new Set(book.entries.map(e => e.source).filter(Boolean));
+  fillSelect($('sourceList'), [...srcs].sort().slice(0,300));
+}
+
+/* ---------- settings dialog ---------- */
+function openSettings(){
+  $('sMe').value=settings.me; $('sPartner').value=settings.partner; $('sCurrency').value=settings.currency;
+  $('sClient').value=settings.clientId; $('sApiKey').value=settings.apiKey;
+  fillSelect($('sWho'), [settings.me||'Me', settings.partner||'Partner'], settings.who);
+  $('bookInfo').textContent = settings.fileId ? 'This device is linked to your “Household Cashbook” file in Google Drive.' : 'This device is not linked to a cashbook in Google Drive yet — connect, then create or open one.';
+  $('btnUnlink').classList.toggle('hidden', !settings.fileId);
+  const dels = Object.values(book.records).filter(r => r.deleted).sort((a,b) => (b.deletedAt||'').localeCompare(a.deletedAt||''));
+  const ul = $('delRecList');
+  if (!dels.length) { const li = document.createElement('li'); li.className='sub'; li.textContent='No deleted records.'; ul.replaceChildren(li); }
+  else ul.replaceChildren(...dels.map(r => { const li = document.createElement('li'); const s = document.createElement('span'); s.textContent = `${r.name} — deleted by ${r.deletedBy||'?'} on ${fmtStamp(r.deletedAt)}`; const b = document.createElement('button'); b.type='button'; b.className='link'; b.textContent='Restore'; b.dataset.restoreRec = r.id; li.append(s, b); return li; }));
+  $('settingsDlg').showModal();
+}
+function applySettings(){
+  const oldMe=settings.me, oldPartner=settings.partner;
+  settings.me=$('sMe').value.trim()||'Me'; settings.partner=$('sPartner').value.trim()||'Partner';
+  let who=$('sWho').value; if (who===oldMe) who=settings.me; else if (who===oldPartner) who=settings.partner;
+  settings.who=who; settings.currency=$('sCurrency').value; settings.clientId=$('sClient').value.trim(); settings.apiKey=$('sApiKey').value.trim();
+  saveSettings(); resetForm(); render();
+}
+function unlink(){
+  if (!confirm('Unlink this device from the cashbook? Your data stays safe in Google Drive; you can link again with “Open shared cashbook”.')) return;
+  settings.fileId = ''; saveSettings(); $('settingsDlg').close(); render(); setStatus('idle');
+}
+
+/* ---------- wire up ---------- */
+document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => onTypeChange()));
+$('entryForm').addEventListener('submit', submitForm);
+$('btnCancelEdit').addEventListener('click', () => { cancelEdit(); render(); });
+$('entryRows').addEventListener('click', ev => { const t=ev.target.closest('button'); if (!t) return; if (t.dataset.edit) startEdit(t.dataset.edit); if (t.dataset.del) deleteEntry(t.dataset.del); if (t.dataset.restore) setDeleted(t.dataset.restore, false); });
+$('recordPick').addEventListener('change', () => openRecord($('recordPick').value));
+$('btnNewRecord').addEventListener('click', () => openRecordDialog('new'));
+$('btnNewRecord2').addEventListener('click', () => openRecordDialog('new'));
+$('btnEditRecord').addEventListener('click', () => openRecordDialog('edit'));
+$('btnDeleteRecord').addEventListener('click', deleteRecord);
+$('btnFillMonth').addEventListener('click', fillThisMonth);
+$('recordForm').addEventListener('submit', saveRecordDialog);
+$('btnReload').addEventListener('click', () => enqueue(syncBook));
+$('btnExport').addEventListener('click', exportCSV);
+$('btnPdf').addEventListener('click', downloadPdf);
+$('btnCopyRecurring').addEventListener('click', copyRecurring);
+$('btnSignIn').addEventListener('click', signIn);
+$('btnSignOut').addEventListener('click', signOut);
+$('btnSettings').addEventListener('click', openSettings);
+$('btnShare').addEventListener('click', openShare);
+$('btnDoShare').addEventListener('click', doShare);
+$('shList').addEventListener('click', ev => { const t = ev.target.closest('button'); if (t && t.dataset.perm) removePerson(t.dataset.perm, t.dataset.who); });
+$('btnCreateBook').addEventListener('click', createBook);
+$('btnOpenShared').addEventListener('click', openSharedPicker);
+$('btnUnlink').addEventListener('click', unlink);
+$('delRecList').addEventListener('click', ev => { const t = ev.target.closest('button'); if (t && t.dataset.restoreRec) { restoreRecord(t.dataset.restoreRec); $('settingsDlg').close(); } });
+$('bannerBtn').addEventListener('click', () => { const fn = bannerAction; $('banner').classList.add('hidden'); bannerAction = null; if (fn) fn(); });
+$('settingsForm').addEventListener('submit', ev => { if (ev.submitter && ev.submitter.value === 'save') applySettings(); });
+['filterType','filterPerson','filterCat'].forEach(id => $(id).addEventListener('change', render));
+$('filterText').addEventListener('input', render);
+
+handleRedirect();
+openRecord(currentId);
+resetForm();
+render();
+setStatus('idle');
+if (connected()) { whoAmI(); enqueue(syncBook); }
+setInterval(() => { if (connected() && settings.fileId && !document.hidden && !editingId) enqueue(syncBook); }, 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && connected() && settings.fileId && !editingId) enqueue(syncBook); });
+})();
+</script>
+</body>
+</html>
