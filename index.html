@@ -274,6 +274,8 @@ tr.deleted td{opacity:.6}
       <div class="full"><label for="sClient">Google OAuth Client ID</label><input id="sClient" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
       <div class="full"><label for="sApiKey">Google API key (needed only to open a shared cashbook)</label><input id="sApiKey" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="AIza…"></div>
     </div>
+    <div class="row-actions"><button type="button" id="btnSetupLink">📲 Send setup link to partner</button></div>
+    <p class="sub" id="setupLinkMsg">Sends your partner a link that fills in the Client ID and API key on their phone automatically — no copying or typing.</p>
     <p class="sub" id="bookInfo"></p>
     <div class="row-actions"><button type="button" id="btnUnlink" class="danger hidden">Unlink this cashbook from this device</button></div>
 
@@ -958,7 +960,31 @@ function unlink(){
   settings.fileId = ''; saveSettings(); $('settingsDlg').close(); render(); setStatus('idle');
 }
 
+/* ---------- setup link (fills Client ID + API key on another device) ---------- */
+const CID_RE = /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/, KEY_RE = /^AIza[0-9A-Za-z_\-]{35}$/;
+function applySetupLink(){
+  if (!location.hash.startsWith('#setup=')) return;
+  let ok = false;
+  try {
+    const d = JSON.parse(atob(decodeURIComponent(location.hash.slice(7))));
+    if (CID_RE.test(d.c || '') && KEY_RE.test(d.k || '')) { settings.clientId = d.c; settings.apiKey = d.k; saveSettings(); ok = true; }
+  } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+  if (ok) showBanner('Setup details added. Open ⚙ Settings to put in your name and set “On this device, I am”, then click Connect Google Drive → Open shared cashbook.');
+  else showBanner('That setup link is incomplete. Ask your partner to send it again.', true);
+}
+async function sendSetupLink(){
+  const c = $('sClient').value.replace(/\s+/g,''), k = $('sApiKey').value.replace(/\s+/g,''), msg = $('setupLinkMsg');
+  if (!CID_RE.test(c) || !KEY_RE.test(k)) { msg.textContent = 'Enter a valid Client ID and API key above first (the ones that work on this device).'; return; }
+  const url = redirectUri() + '#setup=' + encodeURIComponent(btoa(JSON.stringify({c, k})));
+  const text = 'Open this link on your phone to set up our Household Cashbook: ' + url;
+  try { if (navigator.share) { await navigator.share({title:'Household Cashbook setup', text}); msg.textContent = 'Shared. Ask your partner to open the link in Safari/Chrome (not incognito).'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); msg.textContent = 'Link copied — paste it into WhatsApp or email to your partner.'; }
+  catch { window.prompt('Copy this link and send it to your partner:', url); }
+}
+
 /* ---------- wire up ---------- */
+$('btnSetupLink').addEventListener('click', sendSetupLink);
 document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => onTypeChange()));
 $('entryForm').addEventListener('submit', submitForm);
 $('btnCancelEdit').addEventListener('click', () => { cancelEdit(); render(); });
@@ -989,6 +1015,7 @@ $('settingsForm').addEventListener('submit', ev => { if (ev.submitter && ev.subm
 ['filterType','filterPerson','filterCat'].forEach(id => $(id).addEventListener('change', render));
 $('filterText').addEventListener('input', render);
 
+applySetupLink();
 handleRedirect();
 openRecord(currentId);
 resetForm();
