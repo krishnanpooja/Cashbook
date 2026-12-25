@@ -277,7 +277,8 @@ tr.deleted td{opacity:.6}
     <div class="row-actions"><button type="button" id="btnSetupLink">📲 Send setup link to partner</button></div>
     <p class="sub" id="setupLinkMsg">Sends your partner a link that fills in the Client ID and API key on their phone automatically — no copying or typing.</p>
     <p class="sub" id="bookInfo"></p>
-    <div class="row-actions"><button type="button" id="btnUnlink" class="danger hidden">Unlink this cashbook from this device</button></div>
+    <div class="row-actions"><button type="button" id="btnOpenShared2">📂 Open shared cashbook</button><button type="button" id="btnUnlink" class="danger hidden">Unlink this cashbook from this device</button></div>
+    <p class="sub">Partner's phone: use <b>Open shared cashbook</b> to switch to the file your partner shared. Anything already entered on this phone is added to it.</p>
 
     <h2 style="margin-block-start:16px">Deleted records</h2>
     <ul class="plist" id="delRecList"></ul>
@@ -409,8 +410,8 @@ async function api(url, opts={}){
 async function whoAmI(){ try { const j = await (await api(DRIVE + '/about?fields=user(emailAddress)')).json(); $('userLabel').textContent = j.user.emailAddress; } catch {} }
 async function discoverBook(){
   const q = `name='${BOOK_NAME}' and trashed=false`;
-  const j = await (await api(DRIVE + '/files?' + new URLSearchParams({q, fields:'files(id,modifiedTime)', orderBy:'modifiedTime desc', pageSize:'5'}))).json();
-  if (j.files && j.files.length) { settings.fileId = j.files[0].id; saveSettings(); }
+  const j = await (await api(DRIVE + '/files?' + new URLSearchParams({q, fields:'files(id,modifiedTime,ownedByMe)', orderBy:'modifiedTime desc', pageSize:'5'}))).json();
+  if (j.files && j.files.length) { const f = j.files.find(x => !x.ownedByMe) || j.files[0]; settings.fileId = f.id; saveSettings(); }
 }
 function serialise(b){ return JSON.stringify({app:'household-cashbook', version:3, savedAt:nowISO(), records:b.records, entries:b.entries}); }
 function normalise(d){ return {records: (d && typeof d.records === 'object' && d.records) || {}, entries: (d && Array.isArray(d.entries) && d.entries) || []}; }
@@ -940,6 +941,7 @@ function openSettings(){
   fillSelect($('sWho'), [settings.me||'Me', settings.partner||'Partner'], settings.who);
   $('bookInfo').textContent = settings.fileId ? 'This device is linked to your “Household Cashbook” file in Google Drive.' : 'This device is not linked to a cashbook in Google Drive yet — connect, then create or open one.';
   $('btnUnlink').classList.toggle('hidden', !settings.fileId);
+  if (settings.fileId && connected()) showBookOwner();
   const dels = Object.values(book.records).filter(r => r.deleted).sort((a,b) => (b.deletedAt||'').localeCompare(a.deletedAt||''));
   const ul = $('delRecList');
   if (!dels.length) { const li = document.createElement('li'); li.className='sub'; li.textContent='No deleted records.'; ul.replaceChildren(li); }
@@ -954,6 +956,15 @@ function applySettings(){
   if (settings.clientId && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(settings.clientId)) showBanner('That Client ID doesn\u2019t look right. It should look like 123456789012-abc123….apps.googleusercontent.com (all lower-case). Copy it again from Google Cloud \u2192 Google Auth Platform \u2192 Clients.', true);
   if (settings.apiKey && !/^AIza[0-9A-Za-z_\-]{35}$/.test(settings.apiKey)) showBanner('That API key doesn\u2019t look right. It should start with \u201cAIza\u201d and be 39 characters long.', true);
   saveSettings(); resetForm(); render();
+}
+async function showBookOwner(){
+  try {
+    const j = await (await api(DRIVE + '/files/' + encodeURIComponent(settings.fileId) + '?fields=name,ownedByMe,owners(displayName,emailAddress)')).json();
+    const o = (j.owners && j.owners[0]) || {};
+    $('bookInfo').textContent = j.ownedByMe
+      ? `Linked to “${j.name}” owned by YOU (${o.emailAddress||'this account'}). If your partner already created the cashbook, this is a separate copy — tap Open shared cashbook to switch to theirs.`
+      : `Linked to “${j.name}” shared by ${o.displayName||''} (${o.emailAddress||'your partner'}). ✓ You are using the shared cashbook.`;
+  } catch { /* keep the generic text */ }
 }
 function unlink(){
   if (!confirm('Unlink this device from the cashbook? Your data stays safe in Google Drive; you can link again with “Open shared cashbook”.')) return;
@@ -1008,6 +1019,7 @@ $('btnDoShare').addEventListener('click', doShare);
 $('shList').addEventListener('click', ev => { const t = ev.target.closest('button'); if (t && t.dataset.perm) removePerson(t.dataset.perm, t.dataset.who); });
 $('btnCreateBook').addEventListener('click', createBook);
 $('btnOpenShared').addEventListener('click', openSharedPicker);
+$('btnOpenShared2').addEventListener('click', () => { $('settingsDlg').close(); openSharedPicker(); });
 $('btnUnlink').addEventListener('click', unlink);
 $('delRecList').addEventListener('click', ev => { const t = ev.target.closest('button'); if (t && t.dataset.restoreRec) { restoreRecord(t.dataset.restoreRec); $('settingsDlg').close(); } });
 $('bannerBtn').addEventListener('click', () => { const fn = bannerAction; $('banner').classList.add('hidden'); bannerAction = null; if (fn) fn(); });
