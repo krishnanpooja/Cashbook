@@ -271,8 +271,8 @@ tr.deleted td{opacity:.6}
       <div><label for="sPartner">Partner's name</label><input id="sPartner" maxlength="30"></div>
       <div><label for="sCurrency">Currency</label><select id="sCurrency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SGD</option></select></div>
       <div><label for="sWho">On this device, I am</label><select id="sWho"></select></div>
-      <div class="full"><label for="sClient">Google OAuth Client ID</label><input id="sClient" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
-      <div class="full"><label for="sApiKey">Google API key (needed only to open a shared cashbook)</label><input id="sApiKey" placeholder="AIza…"></div>
+      <div class="full"><label for="sClient">Google OAuth Client ID</label><input id="sClient" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
+      <div class="full"><label for="sApiKey">Google API key (needed only to open a shared cashbook)</label><input id="sApiKey" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="AIza…"></div>
     </div>
     <p class="sub" id="bookInfo"></p>
     <div class="row-actions"><button type="button" id="btnUnlink" class="danger hidden">Unlink this cashbook from this device</button></div>
@@ -948,7 +948,9 @@ function applySettings(){
   const oldMe=settings.me, oldPartner=settings.partner;
   settings.me=$('sMe').value.trim()||'Me'; settings.partner=$('sPartner').value.trim()||'Partner';
   let who=$('sWho').value; if (who===oldMe) who=settings.me; else if (who===oldPartner) who=settings.partner;
-  settings.who=who; settings.currency=$('sCurrency').value; settings.clientId=$('sClient').value.trim(); settings.apiKey=$('sApiKey').value.trim();
+  settings.who=who; settings.currency=$('sCurrency').value; settings.clientId=$('sClient').value.replace(/\s+/g,''); settings.apiKey=$('sApiKey').value.replace(/\s+/g,'');
+  if (settings.clientId && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(settings.clientId)) showBanner('That Client ID doesn\u2019t look right. It should look like 123456789012-abc123….apps.googleusercontent.com (all lower-case). Copy it again from Google Cloud \u2192 Google Auth Platform \u2192 Clients.', true);
+  if (settings.apiKey && !/^AIza[0-9A-Za-z_\-]{35}$/.test(settings.apiKey)) showBanner('That API key doesn\u2019t look right. It should start with \u201cAIza\u201d and be 39 characters long.', true);
   saveSettings(); resetForm(); render();
 }
 function unlink(){
